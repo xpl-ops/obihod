@@ -2,7 +2,7 @@
 // В примере всё живёт в браузере посетителя; в настоящем магазине здесь были бы запросы к серверу.
 import { PRODUCTS, CATEGORIES } from "./data.js";
 
-const KEY = "obihod-2";
+const KEY = "obihod-3";
 
 export const STATUSES = [
   { id: "new", name: "Принят", done: "Заказ принят", note: "Проверяем, что всё есть на складе" },
@@ -34,7 +34,7 @@ function sampleOrders() {
     const status = statuses[i] ?? (i === 17 || i === 38 ? "off" : "done");
     const items = sets[(i * 5 + 1) % sets.length].map(([id, color, qty]) => ({ id, color, qty, price: PRODUCTS.find((p) => p.id === id).price }));
     const time = Math.min(at(days, h, m), Date.now() - (i + 1) * 600000);
-    return makeOrder({ no: 10480 - i, time, items, status, name: people[(i * 7) % people.length], phone: `+7 ••• •••-${String(10 + ((i * 37) % 89))}-${String(10 + ((i * 53) % 89))}`, way: ["courier", "point", "courier", "self"][i % 4], pay: ["card", "sbp", "later"][i % 3], mine: i === 6 || i === 31 });
+    return makeOrder({ no: 10480 - i, time, items, status, name: people[(i * 7) % people.length], phone: `+7 ••• •••-${String(10 + ((i * 37) % 89))}-${String(10 + ((i * 53) % 89))}`, way: ["courier", "point", "courier", "self"][i % 4], pay: ["card", "qr", "later"][i % 3], mine: i === 6 || i === 31 });
   });
 }
 
@@ -44,18 +44,18 @@ function makeOrder({ no, time, items, status, ...rest }) {
   const ship = deliveryPrice(rest.way, goods - off);
   const reached = STATUSES.findIndex((s) => s.id === status);
   const log = STATUSES.slice(0, reached + 1).map((s, i) => ({ id: s.id, time: Math.min(time + i * 9.4 * 3600000, Date.now() - (reached - i) * 60000) }));
-  return { no, time, items, status, log: log.length ? log : [{ id: "new", time }], off, ship, total: goods - off + ship, address: "", city: "Москва", ...rest };
+  return { no, time, items, status, log: log.length ? log : [{ id: "new", time }], off, ship, total: goods - off + ship, address: "", city: "Алматы", ...rest };
 }
 
-export const FREE_FROM = 5000;
+export const FREE_FROM = 25000;
 export const WAYS = {
-  courier: { name: "Курьером", note: "Завтра или в другой день", price: 390 },
-  point: { name: "В пункт выдачи", note: "Через 1–2 дня, хранят неделю", price: 190 },
+  courier: { name: "Курьером", note: "Завтра или в другой день", price: 1500 },
+  point: { name: "В пункт выдачи", note: "Через 1–2 дня, хранят неделю", price: 900 },
   self: { name: "Забрать из магазина", note: "Сегодня через два часа", price: 0 },
 };
 export const PAYS = {
-  card: { name: "Картой на сайте", note: "Мир, Visa, Mastercard" },
-  sbp: { name: "Через СБП", note: "По QR-коду из приложения банка" },
+  card: { name: "Картой на сайте", note: "Visa, Mastercard" },
+  qr: { name: "По QR-коду", note: "Из приложения банка" },
   later: { name: "При получении", note: "Картой или наличными" },
 };
 export const deliveryPrice = (way, sum) => (sum >= FREE_FROM ? 0 : WAYS[way]?.price ?? 0);
@@ -66,7 +66,7 @@ const fresh = () => ({
   orders: sampleOrders(),
   edits: {},
   custom: null,
-  profile: { name: "", phone: "", email: "", city: "Москва", address: "" },
+  profile: { name: "", phone: "", email: "", city: "Алматы", address: "" },
   promo: "",
   next: 10481,
 });

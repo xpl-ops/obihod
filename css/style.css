@@ -441,12 +441,13 @@ mark { background: #ffe39a; color: inherit; border-radius: 3px; }
 .kpi b { display: block; font-size: clamp(26px, 2.6vw, 40px); font-weight: 500; letter-spacing: -0.045em; line-height: 1.1; white-space: nowrap; }
 .kpi span { color: var(--soft); font-size: 15px; }
 .bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: 214px; padding-top: 26px; }
-.col { display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: end; justify-items: center; height: 100%; font-size: 13px; color: var(--soft); cursor: default; }
+.col { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); align-items: end; justify-items: center; height: 100%; font-size: 13px; color: var(--soft); cursor: default; }
 .col i { display: block; width: min(24px, calc(100% - 2px)); background: var(--blue); border-radius: 4px 4px 0 0; min-height: 2px; position: relative; font-style: normal; transition: background 0.2s; }
 .col span { justify-self: stretch; border-top: 1px solid var(--line); padding-top: 7px; white-space: nowrap; }
 .col:hover i, .col:focus-visible i { background: var(--ink); }
 .col s { position: absolute; bottom: calc(100% + 5px); left: 50%; translate: -50% 0; text-decoration: none; white-space: nowrap; color: var(--ink); font-weight: 500; }
 .col u { position: absolute; bottom: calc(100% + 5px); left: 50%; translate: -50% 0; text-decoration: none; background: var(--ink); color: #fff; padding: 5px 11px; border-radius: 9px; white-space: nowrap; opacity: 0; pointer-events: none; z-index: 2; }
+.col:last-child s { left: auto; right: 0; translate: 0; }
 .col:nth-child(-n + 3) u { left: 0; translate: 0; }
 .col:nth-last-child(-n + 3) u { left: auto; right: 0; translate: 0; }
 .col:hover u, .col:focus-visible u { opacity: 1; }
@@ -575,7 +576,7 @@ tr.open td { background: #f6f7ff; }
   .desk > nav a:not(.logo) { flex: none; gap: 8px; }
   .desk > nav .out { display: none !important; }
   .bars { height: 180px; }
-  .col:nth-child(odd) span { color: transparent; }
+  .col:nth-child(odd) span, .col:nth-child(12) span { color: transparent; }
   .col:last-child span { justify-self: end; width: max-content; }
   .stack thead { display: none; }
   .stack tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: center; }

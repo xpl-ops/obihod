@@ -2,7 +2,7 @@
 import { SCENES } from "./scenes.js";
 import { state, onChange, catalog, product, count, put, setQty, toggleFav, placeOrder, save, lines, totals } from "./store.js";
 import { find, shine } from "./find.js";
-import { esc, rub, goods, icons, toast, thumb, photo, colorName, price } from "./ui.js";
+import { esc, tenge, goods, icons, toast, thumb, photo, colorName, price } from "./ui.js";
 import * as views from "./views.js";
 
 const $ = (q, root = document) => root.querySelector(q);
@@ -184,7 +184,7 @@ function startHero() {
         const p = product(s.id);
         const [x, y] = at(s);
         if (!p || p.hidden || x < 24 || x > box.width - 24 || y > box.height - low) return "";
-        return `<a class="spot${x > box.width - 130 ? " edge" : ""}" href="#tovar-${s.id}" style="left:${x}px;top:${y}px" aria-label="${esc(p.name)}, ${rub(p.price)}"><span><b>${esc(p.name)}</b>${rub(p.price)}</span></a>`;
+        return `<a class="spot${x > box.width - 130 ? " edge" : ""}" href="#tovar-${s.id}" style="left:${x}px;top:${y}px" aria-label="${esc(p.name)}, ${tenge(p.price)}"><span><b>${esc(p.name)}</b>${tenge(p.price)}</span></a>`;
       }).join("") +
       (shot.lamp ? (() => { const [x, y] = at(shot.lamp); return `<button class="lamp" data-act="light" tabindex="-1" aria-hidden="true" style="left:${x}px;top:${y}px;width:${shot.lamp.w * shot.w * k}px;height:${shot.lamp.h * shot.h * k}px"></button>`; })() : "");
   };
@@ -439,8 +439,8 @@ document.addEventListener("input", (e) => {
     const low = +from.min, high = +from.max, part = (v) => ((v - low) / (high - low)) * 100;
     $("#range-fill").style.left = `calc(${part(+from.value)}% - 10px)`;
     $("#range-fill").style.right = `calc(${100 - part(+to.value)}% - 10px)`;
-    $("#text-from").textContent = rub(+from.value);
-    $("#text-to").textContent = rub(+to.value);
+    $("#text-from").textContent = tenge(+from.value);
+    $("#text-to").textContent = tenge(+to.value);
   }
 });
 
@@ -514,7 +514,7 @@ document.addEventListener("submit", (e) => {
     state.promo = code === "ДОМ10" ? code : "";
     save("promo");
     drawBill();
-    toast(state.promo ? `Скидка ${rub(totals(views.draft.way).off)}` : code ? "Такого промокода нет. Попробуйте ДОМ10" : "Впишите промокод");
+    toast(state.promo ? `Скидка ${tenge(totals(views.draft.way).off)}` : code ? "Такого промокода нет. Попробуйте ДОМ10" : "Впишите промокод");
   }
   if (e.target.id === "me-form") {
     e.preventDefault();

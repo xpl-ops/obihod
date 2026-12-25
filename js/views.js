@@ -3,7 +3,7 @@ import { COLORS } from "./data.js";
 import { SCENES } from "./scenes.js";
 import { state, catalog, product, lines, totals, count, WAYS, PAYS, STATUSES, FREE_FROM } from "./store.js";
 import { find } from "./find.js";
-import { esc, title as tidy, rub, goods, plural, when, dayName, icons, tile, thumb, picture, photo, heart, toneOf, hasPhoto, colorHex, colorName, badge } from "./ui.js";
+import { esc, title as tidy, tenge, goods, plural, when, dayName, icons, tile, thumb, picture, photo, heart, toneOf, hasPhoto, colorHex, colorName, badge } from "./ui.js";
 
 const PHOTO_ITEM = "(max-width: 860px) 100vw, 60vw";
 
@@ -56,8 +56,8 @@ function story() {
     <figure><img src="img/kitchen.webp" alt="Чайник «Носик», кружки и миски на столе" loading="lazy"></figure>
     <div class="story-text"><h2>Чайник, который ждёт вас</h2>
       <p>«Носик» нагревает воду до выбранной температуры и держит её, пока вы возитесь с кофе. Струя тонкая и ровная, как из лейки.</p>
-      <ul class="facts"><li><b>40–100°</b><span>Температура меняется с шагом в один градус</span></li><li><b>30 мин</b><span>Держит воду горячей после кипячения</span></li><li><b>690 ₽</b><span>Стоит новая крышка, если старая потерялась</span></li></ul>
-      <div class="row"><a class="btn" href="#tovar-nosik">Посмотреть чайник</a><b class="num">${rub(p.price)}</b></div></div>
+      <ul class="facts"><li><b>40–100°</b><span>Температура меняется с шагом в один градус</span></li><li><b>30 мин</b><span>Держит воду горячей после кипячения</span></li><li><b>3 450 ₸</b><span>Стоит новая крышка, если старая потерялась</span></li></ul>
+      <div class="row"><a class="btn" href="#tovar-nosik">Посмотреть чайник</a><b class="num">${tenge(p.price)}</b></div></div>
   </section>`;
 }
 
@@ -68,11 +68,11 @@ function family() {
   if (known.length < line.spots.length) return "";
   return `<div class="head"><h2>Всё в одном масштабе</h2><p>Так вещи выглядят рядом. Самая высокая здесь — табурет, 46 сантиметров.</p></div>
     <section class="family" tabindex="0" aria-label="Вещи в одном масштабе"><div class="family-in"><img src="img/family.webp" width="${line.w}" height="${line.h}" alt="" loading="lazy">
-    ${line.spots.map((s) => { const p = product(s.id); return `<a href="#tovar-${s.id}" style="left:${s.x * 100}%">${esc(p.name)}<span class="num">${rub(p.price)}</span></a>`; }).join("")}</div></section>`;
+    ${line.spots.map((s) => { const p = product(s.id); return `<a href="#tovar-${s.id}" style="left:${s.x * 100}%">${esc(p.name)}<span class="num">${tenge(p.price)}</span></a>`; }).join("")}</div></section>`;
 }
 
 const service = () => `<section class="service" aria-label="Условия">
-  <div><b>Завтра</b><p>Привезём по Москве, если заказать до 18:00. В другие города везём от двух до пяти дней.</p></div>
+  <div><b>Завтра</b><p>Привезём по Алматы, если заказать до 18:00. В другие города везём от двух до пяти дней.</p></div>
   <div><b>60 дней</b><p>Можно вернуть вещь, если не подошла. Даже если коробка уже открыта.</p></div>
   <div><b>5 лет</b><p>Гарантия на каждую вещь. Когда она кончится, останутся запчасти.</p></div></section>`;
 
@@ -210,7 +210,7 @@ export function catalogPage() {
 
   const chips = [
     ...[...sieve.colors].map((c) => ["colors", c, colorName(c)]), ...[...sieve.stuff].map((s) => ["stuff", s, s]), ...[...sieve.brands].map((s) => ["brands", s, s]),
-    ...(sieve.from !== null || sieve.to !== null ? [["price", "", `${rub(from)} – ${rub(to)}`]] : []), ...(sieve.stock ? [["stock", "", "Есть на складе"]] : []),
+    ...(sieve.from !== null || sieve.to !== null ? [["price", "", `${tenge(from)} – ${tenge(to)}`]] : []), ...(sieve.stock ? [["stock", "", "Есть на складе"]] : []),
   ];
 
   return `<div class="shop-head" style="${tone}"><h1>${title}<sup class="num">${shown.length}</sup></h1>
@@ -222,7 +222,7 @@ export function catalogPage() {
       <fieldset><legend>Раздел</legend><a class="check" href="#katalog"${sieve.cat ? "" : ' style="font-weight:550"'}>Все<em class="num">${products.length}</em></a>${categories.map((c) => `<a class="check" href="#katalog-${esc(c.id)}"${c.id === sieve.cat ? ' style="font-weight:550" aria-current="page"' : ""}>${esc(c.name)}<em class="num">${products.filter((p) => p.cat === c.id).length}</em></a>`).join("")}</fieldset>
       ${high > low ? `<fieldset><legend>Цена</legend><div class="range"><i id="range-fill" style="left:calc(${part(from)}% - 10px);right:calc(${100 - part(to)}% - 10px)"></i>
         <input type="range" id="price-from" data-price="from" min="${low}" max="${high}" step="10" value="${from}" aria-label="Цена от"><input type="range" id="price-to" data-price="to" min="${low}" max="${high}" step="10" value="${to}" aria-label="Цена до"></div>
-        <p class="range-text num"><span id="text-from">${rub(from)}</span><span id="text-to">${rub(to)}</span></p></fieldset>` : ""}
+        <p class="range-text num"><span id="text-from">${tenge(from)}</span><span id="text-to">${tenge(to)}</span></p></fieldset>` : ""}
       ${brands.length ? `<fieldset><legend>Марка</legend>${brands.map(([v, n]) => check("brands", v, v, n, sieve.brands.has(v))).join("")}</fieldset>` : ""}
       ${colors.length > 1 ? `<fieldset><legend>Цвет</legend>${colors.map(([v, n]) => check("colors", v, colorName(v), n, sieve.colors.has(v), `<i style="--c:${colorHex(v)}"></i>`)).join("")}</fieldset>` : ""}
       ${stuff.length > 1 ? `<fieldset><legend>Материал</legend>${stuff.map(([v, n]) => check("stuff", v, v, n, sieve.stuff.has(v))).join("")}</fieldset>` : ""}
@@ -257,7 +257,7 @@ export function itemPage(id, color) {
       <nav class="crumbs" aria-label="Путь"><a href="#katalog">Каталог</a><span aria-hidden="true">/</span><a href="#katalog-${esc(p.cat)}">${esc(cat?.name)}</a></nav>
       <div style="display:flex;justify-content:space-between;gap:16px;align-items:start"><h1>${tidy(p.name)}</h1>${heart(p)}</div>
       <p class="kind">${esc(p.type)}</p>
-      <p class="cost num">${p.old ? `<span>${rub(p.price)}</span><s>${rub(p.old)}</s><em>−${Math.round((1 - p.price / p.old) * 100)}%</em>` : `<span>${rub(p.price)}</span>`}</p>
+      <p class="cost num">${p.old ? `<span>${tenge(p.price)}</span><s>${tenge(p.old)}</s><em>−${Math.round((1 - p.price / p.old) * 100)}%</em>` : `<span>${tenge(p.price)}</span>`}</p>
       ${p.colors?.length > 1 ? `<p>Цвет: <span id="hue-name">${colorName(c)}</span></p><div class="hues" role="group" aria-label="Цвет">${p.colors.map((x) => `<button class="hue" style="--c:${colorHex(x)}" data-act="hue" data-color="${x}" aria-pressed="${x === c}" aria-label="${colorName(x)}"></button>`).join("")}</div>` : ""}
       ${gone ? `<div class="buy" style="grid-template-columns:1fr"><button class="btn ghost" data-act="wait">Сообщить, когда появится</button></div>`
         : `<div class="buy" id="buy"><div class="step"><button data-act="qty" data-by="-1" aria-label="Меньше">−</button><output id="qty">1</output><button data-act="qty" data-by="1" aria-label="Больше">+</button></div><button class="btn" data-act="add" id="add">В корзину</button></div>`}
@@ -266,10 +266,10 @@ export function itemPage(id, color) {
       <dl class="specs">${Object.entries(specs).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
       ${owners.length ? `<h2>К чему подходит</h2>${owners.map(({ p: o, f }) => `<div class="part">${thumb(o)}<div><a href="#tovar-${esc(o.id)}">${esc(o.type)} «${esc(o.name)}»</a><p>Выпуск ${f.from}–${f.to} годов</p></div></div>`).join("")}` : ""}
       ${p.size && hasPhoto(p) ? `<h2>Размер рядом с кружкой</h2>${scale(p, c)}` : ""}
-      ${spares.length ? `<h2>Детали к этой вещи</h2>${spares.map((s) => `<div class="part" data-id="${esc(s.id)}" data-color="${s.colors?.includes(c) ? c : s.colors?.[0] ?? ""}">${thumb(s, s.colors?.includes(c) ? c : undefined)}<div><a href="#tovar-${esc(s.id)}">${esc(s.name)}</a><p class="num">${esc(s.type)}, ${rub(s.price)}</p></div><button class="plus" data-act="plus" aria-label="В корзину: ${esc(s.name)}">${icons.plus}</button></div>`).join("")}` : ""}
+      ${spares.length ? `<h2>Детали к этой вещи</h2>${spares.map((s) => `<div class="part" data-id="${esc(s.id)}" data-color="${s.colors?.includes(c) ? c : s.colors?.[0] ?? ""}">${thumb(s, s.colors?.includes(c) ? c : undefined)}<div><a href="#tovar-${esc(s.id)}">${esc(s.name)}</a><p class="num">${esc(s.type)}, ${tenge(s.price)}</p></div><button class="plus" data-act="plus" aria-label="В корзину: ${esc(s.name)}">${icons.plus}</button></div>`).join("")}` : ""}
     </div></div>
     ${near.length ? `<div class="head"><h2>Хорошо смотрятся рядом</h2></div><section class="wall">${near.map((x) => tile(x)).join("")}</section>` : ""}
-    ${gone ? "" : `<div class="sticky-buy" id="sticky"><div><b>${esc(p.name)}</b><span class="num">${rub(p.price)}</span></div><button class="btn small" data-act="add">В корзину</button></div>`}`;
+    ${gone ? "" : `<div class="sticky-buy" id="sticky"><div><b>${esc(p.name)}</b><span class="num">${tenge(p.price)}</span></div><button class="btn small" data-act="add">В корзину</button></div>`}`;
 }
 
 // Предмет и кружка высотой 9 см на одной линии, в одном масштабе.
@@ -298,9 +298,9 @@ export function cartPanel() {
   if (!list.length) return `<header><h2>Корзина</h2>${close}</header><div></div><div class="empty">${icons.bag}<h3>Здесь пока пусто</h3><p>Нажмите плюс на любой плитке, и вещь появится тут.</p><a class="btn" href="#katalog" data-act="close-all">В каталог</a></div>`;
   const left = FREE_FROM - (sum.goods - sum.off);
   return `<header><h2>Корзина</h2>${close}</header>
-    <div class="free">${left > 0 ? `До бесплатной доставки ещё <b class="num">${rub(left)}</b>` : "Доставка будет бесплатной"}<div><i style="width:${Math.min(100, ((sum.goods - sum.off) / FREE_FROM) * 100)}%"></i></div></div>
-    <ul>${list.map((l) => `<li class="line" data-id="${esc(l.id)}" data-color="${l.color ?? ""}">${thumb(l.product, l.color || undefined)}<div><div class="line-top"><b><a href="#tovar-${esc(l.id)}" data-act="close-all">${esc(l.product.name)}</a></b><span class="num">${rub(l.sum)}</span></div><p>${esc(l.product.type)}${l.product.colors?.length > 1 ? `, ${colorName(l.color)}` : ""}</p><div class="line-low">${stepper(l)}<button class="drop" data-act="line-drop">Убрать</button></div></div></li>`).join("")}</ul>
-    <div class="cart-low"><p class="sum all num"><span>Итого</span><span>${rub(sum.goods - sum.off)}</span></p><a class="btn wide" href="#oformlenie" data-act="close-all">Оформить заказ</a></div>`;
+    <div class="free">${left > 0 ? `До бесплатной доставки ещё <b class="num">${tenge(left)}</b>` : "Доставка будет бесплатной"}<div><i style="width:${Math.min(100, ((sum.goods - sum.off) / FREE_FROM) * 100)}%"></i></div></div>
+    <ul>${list.map((l) => `<li class="line" data-id="${esc(l.id)}" data-color="${l.color ?? ""}">${thumb(l.product, l.color || undefined)}<div><div class="line-top"><b><a href="#tovar-${esc(l.id)}" data-act="close-all">${esc(l.product.name)}</a></b><span class="num">${tenge(l.sum)}</span></div><p>${esc(l.product.type)}${l.product.colors?.length > 1 ? `, ${colorName(l.color)}` : ""}</p><div class="line-low">${stepper(l)}<button class="drop" data-act="line-drop">Убрать</button></div></div></li>`).join("")}</ul>
+    <div class="cart-low"><p class="sum all num"><span>Итого</span><span>${tenge(sum.goods - sum.off)}</span></p><a class="btn wide" href="#oformlenie" data-act="close-all">Оформить заказ</a></div>`;
 }
 
 /* ---------- оформление ---------- */
@@ -312,18 +312,18 @@ export function payPage() {
   const me = state.profile;
   const field = (id, label, extra = "", cls = "") => `<label class="field ${cls}" id="box-${id}"><span>${label}</span><input id="${id}" name="${id}" value="${esc(me[id] ?? "")}" ${extra}></label>`;
   return `<div class="pay"><form class="pay-form" id="pay-form" novalidate><h1>Оформление</h1>
-    <section><h2>Кто получит</h2><div class="grid2">${field("name", "Имя и фамилия", 'autocomplete="name"')}${field("phone", "Телефон", 'type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00"')}${field("email", "Почта, если нужен чек письмом", 'type="email" autocomplete="email"', "wide2")}</div></section>
+    <section><h2>Кто получит</h2><div class="grid2">${field("name", "Имя и фамилия", 'autocomplete="name"')}${field("phone", "Телефон", 'type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 700 000-00-00"')}${field("email", "Почта, если нужен чек письмом", 'type="email" autocomplete="email"', "wide2")}</div></section>
     <section><h2>Как передать</h2><div class="picks" role="radiogroup" aria-label="Доставка">${Object.entries(WAYS).map(([id, w]) => `<label class="pick"><input type="radio" name="way" value="${id}" id="way-${id}"${draft.way === id ? " checked" : ""}><span><b>${w.name}</b>${w.note}</span><b class="num" id="cost-${id}">${shipText(id)}</b></label>`).join("")}</div><div id="way-more">${wayMore()}</div></section>
     <section><h2>Как заплатить</h2><div class="picks" role="radiogroup" aria-label="Оплата">${Object.entries(PAYS).map(([id, w]) => `<label class="pick"><input type="radio" name="pay" value="${id}" id="pay-${id}"${draft.pay === id ? " checked" : ""}><span><b>${w.name}</b>${w.note}</span></label>`).join("")}</div></section>
     <button class="btn wide" id="pay-go">${payText()}</button><p class="fine">Это пример магазина: заказ появится в кабинете и у владельца, но деньги не спишутся и курьер не приедет.</p></form>
     <aside class="bill" id="bill" aria-label="Ваш заказ">${bill()}</aside></div>`;
 }
-const shipText = (way) => { const s = totals(way).ship; return s ? rub(s) : "Бесплатно"; };
-export const payText = () => `${draft.pay === "later" ? "Оформить" : "Оплатить"} ${rub(totals(draft.way).total)}`;
+const shipText = (way) => { const s = totals(way).ship; return s ? tenge(s) : "Бесплатно"; };
+export const payText = () => `${draft.pay === "later" ? "Оформить" : "Оплатить"} ${tenge(totals(draft.way).total)}`;
 
 export function wayMore() {
   const me = state.profile;
-  if (draft.way === "self") return `<p style="padding-top:16px">Москва, Лесная улица, 20, строение 3. Каждый день с 10 до 21.</p>`;
+  if (draft.way === "self") return `<p style="padding-top:16px">Алматы, улица Примерная, 20. Каждый день с 10 до 21.</p>`;
   if (draft.way === "point") return `<div class="grid2" style="padding-top:16px"><label class="field"><span>Город</span><input id="city" name="city" value="${esc(me.city)}" autocomplete="address-level2"></label><label class="field" id="box-address"><span>Улица рядом с пунктом</span><input id="address" name="address" value="${esc(me.address)}"></label></div>`;
   const week = new Intl.DateTimeFormat("ru-RU", { weekday: "short" });
   const days = Array.from({ length: 7 }, (_, i) => { const t = Date.now() + (i + 1) * 86400000; return `<button type="button" class="day" data-act="day" data-day="${i + 1}" aria-pressed="${draft.day === i + 1}"><b>${i === 0 ? "Завтра" : week.format(t)}</b>${dayName(t)}</button>`; }).join("");
@@ -333,9 +333,9 @@ export function wayMore() {
 
 export function bill() {
   const list = lines(), sum = totals(draft.way);
-  return `<h2>${goods(count())}</h2><ul>${list.map((l) => `<li class="line" data-id="${esc(l.id)}" data-color="${l.color ?? ""}">${thumb(l.product, l.color || undefined)}<div><div class="line-top"><b>${esc(l.product.name)}</b><span class="num">${rub(l.sum)}</span></div><p>${l.product.colors?.length > 1 ? `${colorName(l.color)}, ` : ""}${l.qty} шт.</p></div></li>`).join("")}</ul>
+  return `<h2>${goods(count())}</h2><ul>${list.map((l) => `<li class="line" data-id="${esc(l.id)}" data-color="${l.color ?? ""}">${thumb(l.product, l.color || undefined)}<div><div class="line-top"><b>${esc(l.product.name)}</b><span class="num">${tenge(l.sum)}</span></div><p>${l.product.colors?.length > 1 ? `${colorName(l.color)}, ` : ""}${l.qty} шт.</p></div></li>`).join("")}</ul>
     <form class="promo" id="promo-form"><input id="promo" name="promo" placeholder="Промокод, например ДОМ10" value="${esc(state.promo)}" aria-label="Промокод"><button class="btn small ghost">Применить</button></form>
-    <p class="sum num"><span>Товары</span><span>${rub(sum.goods)}</span></p>${sum.off ? `<p class="sum num"><span>Скидка по промокоду</span><span>−${rub(sum.off)}</span></p>` : ""}<p class="sum num"><span>Доставка</span><span>${sum.ship ? rub(sum.ship) : "Бесплатно"}</span></p><p class="sum all num"><span>Итого</span><span>${rub(sum.total)}</span></p>`;
+    <p class="sum num"><span>Товары</span><span>${tenge(sum.goods)}</span></p>${sum.off ? `<p class="sum num"><span>Скидка по промокоду</span><span>−${tenge(sum.off)}</span></p>` : ""}<p class="sum num"><span>Доставка</span><span>${sum.ship ? tenge(sum.ship) : "Бесплатно"}</span></p><p class="sum all num"><span>Итого</span><span>${tenge(sum.total)}</span></p>`;
 }
 export const refreshCosts = () => Object.keys(WAYS).forEach((id) => { const el = document.querySelector(`#cost-${id}`); if (el) el.textContent = shipText(id); });
 
@@ -350,9 +350,9 @@ export function orderPage(no) {
   const time = o.way === "courier" && o.day ? `${dayName(o.time + o.day * 86400000)}, с ${o.slot.replace("–", " до ")}` : o.way === "self" ? "Через два часа после заказа" : "Через 1–2 дня";
   return `<section class="track" aria-label="Где заказ"><h1>${title}</h1><p>${o.status === "off" ? "Деньги вернутся на карту за три дня." : STATUSES[at].note + "."}</p>
     ${o.status === "off" ? "" : `<ol class="steps">${STATUSES.map((s, i) => `<li class="${i < at ? "past" : i === at ? "now" : ""}"${i === at ? ' aria-current="step"' : ""}><b>${i <= at ? s.done : s.name}</b><span>${i <= at ? when(o.log.find((l) => l.id === s.id)?.time ?? o.time) : ""}</span></li>`).join("")}</ol>`}</section>
-    <div class="order"><section><h2>Что внутри</h2>${o.items.map((i) => { const p = product(i.id); return `<div class="part">${p ? thumb(p, i.color || undefined) : ""}<div>${p ? `<a href="#tovar-${esc(p.id)}">${esc(p.name)}</a><p>${esc(p.type)}${p.colors?.length > 1 ? `, ${colorName(i.color)}` : ""}</p>` : "Товар снят с продажи"}</div><span class="num">${i.qty > 1 ? `${i.qty} × ` : ""}${rub(i.price)}</span></div>`; }).join("")}
+    <div class="order"><section><h2>Что внутри</h2>${o.items.map((i) => { const p = product(i.id); return `<div class="part">${p ? thumb(p, i.color || undefined) : ""}<div>${p ? `<a href="#tovar-${esc(p.id)}">${esc(p.name)}</a><p>${esc(p.type)}${p.colors?.length > 1 ? `, ${colorName(i.color)}` : ""}</p>` : "Товар снят с продажи"}</div><span class="num">${i.qty > 1 ? `${i.qty} × ` : ""}${tenge(i.price)}</span></div>`; }).join("")}
       <div class="row" style="margin-top:26px"><button class="btn" data-act="again" data-no="${no}">Заказать ещё раз</button><a class="btn ghost" href="#kabinet">Все заказы</a></div></section>
-    <section><h2>Доставка и оплата</h2><dl class="specs"><div><dt>Получатель</dt><dd>${esc(o.name)}, ${esc(o.phone)}</dd></div><div><dt>Способ</dt><dd>${WAYS[o.way].name}</dd></div><div><dt>Куда</dt><dd>${esc(where)}</dd></div><div><dt>Когда</dt><dd>${esc(time)}</dd></div><div><dt>Оплата</dt><dd>${PAYS[o.pay].name}</dd></div>${o.off ? `<div><dt>Скидка</dt><dd class="num">−${rub(o.off)}</dd></div>` : ""}<div><dt>Доставка</dt><dd class="num">${o.ship ? rub(o.ship) : "Бесплатно"}</dd></div><div><dt>Итого</dt><dd class="num"><b>${rub(o.total)}</b></dd></div></dl>
+    <section><h2>Доставка и оплата</h2><dl class="specs"><div><dt>Получатель</dt><dd>${esc(o.name)}, ${esc(o.phone)}</dd></div><div><dt>Способ</dt><dd>${WAYS[o.way].name}</dd></div><div><dt>Куда</dt><dd>${esc(where)}</dd></div><div><dt>Когда</dt><dd>${esc(time)}</dd></div><div><dt>Оплата</dt><dd>${PAYS[o.pay].name}</dd></div>${o.off ? `<div><dt>Скидка</dt><dd class="num">−${tenge(o.off)}</dd></div>` : ""}<div><dt>Доставка</dt><dd class="num">${o.ship ? tenge(o.ship) : "Бесплатно"}</dd></div><div><dt>Итого</dt><dd class="num"><b>${tenge(o.total)}</b></dd></div></dl>
       <p class="fine">Хотите увидеть, как меняется статус? Откройте <a class="link" href="#admin">сторону владельца</a>, выберите другой статус у заказа ${no} и вернитесь сюда.</p></section></div>`;
 }
 
@@ -362,7 +362,7 @@ export function cabinet() {
   const mine = state.orders.filter((o) => o.mine);
   const me = state.profile;
   return `<div class="shop-head"><h1>${me.name ? `Здравствуйте, ${esc(me.name.split(" ")[0])}` : "Мой обиход"}</h1></div><div class="cab">
-    <section><h2>Заказы</h2><div class="orders">${mine.map((o) => `<a href="#zakaz-${o.no}"><b>Заказ ${o.no}</b><span class="soft">${when(o.time, false)}, <span class="num">${rub(o.total)}</span></span><span class="pics">${o.items.slice(0, 5).map((i) => (product(i.id) ? thumb(product(i.id), i.color || undefined) : "")).join("")}</span>${badge(o.status)}</a>`).join("")}</div></section>
+    <section><h2>Заказы</h2><div class="orders">${mine.map((o) => `<a href="#zakaz-${o.no}"><b>Заказ ${o.no}</b><span class="soft">${when(o.time, false)}, <span class="num">${tenge(o.total)}</span></span><span class="pics">${o.items.slice(0, 5).map((i) => (product(i.id) ? thumb(product(i.id), i.color || undefined) : "")).join("")}</span>${badge(o.status)}</a>`).join("")}</div></section>
     <section><h2>Избранное</h2>${favWall() || `<p class="soft">Нажмите на сердечко у товара, и он окажется здесь.</p>`}</section>
     <section><h2>Мои данные</h2><form class="grid2" id="me-form" style="max-width:760px">${[["name", "Имя и фамилия"], ["phone", "Телефон"], ["email", "Почта"], ["address", "Адрес доставки"]].map(([k, n]) => `<label class="field"><span>${n}</span><input id="me-${k}" name="${k}" value="${esc(me[k])}"></label>`).join("")}<button class="btn" style="justify-self:start">Сохранить</button></form></section></div>`;
 }

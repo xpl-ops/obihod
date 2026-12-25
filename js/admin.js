@@ -2,7 +2,7 @@
 import { PRODUCTS } from "./data.js";
 import { state, catalog, product, edit, setStatus, save, forget, reset, STATUSES, CANCELLED, WAYS, PAYS } from "./store.js";
 import { readTable, writeXlsx, guessColumns, toNumber, FIELDS } from "./xlsx.js";
-import { esc, rub, goods, plural, when, dayName, icons, thumb, toast, colorName, stateName } from "./ui.js";
+import { esc, tenge, goods, plural, when, dayName, icons, thumb, toast, colorName, stateName } from "./ui.js";
 
 const $ = (q) => document.querySelector(q);
 const DAY = 86400000;
@@ -53,8 +53,8 @@ function ordersPage() {
   const orders = (n) => `${n} ${plural(n, "заказ", "заказа", "заказов")}`;
   const list = state.orders.filter((o) => filter === "all" || o.status === filter);
   return `<h1>Заказы</h1>
-    <div class="kpis">${kpi("Сегодня", rub(now.sum), orders(now.n))}${kpi("Надо собрать", wait, plural(wait, "заказ ждёт", "заказа ждут", "заказов ждут"))}${kpi("Средний чек", rub(all.n ? all.sum / all.n : 0), "за 14 дней")}${kpi("Заканчивается", low, `<button class="link" data-do="ending">${plural(low, "товар", "товара", "товаров")}</button>`)}</div>
-    <section class="panel"><h2>Продажи за 14 дней: ${rub(all.sum)}</h2>${chart(days)}</section>
+    <div class="kpis">${kpi("Сегодня", tenge(now.sum), orders(now.n))}${kpi("Надо собрать", wait, plural(wait, "заказ ждёт", "заказа ждут", "заказов ждут"))}${kpi("Средний чек", tenge(all.n ? all.sum / all.n : 0), "за 14 дней")}${kpi("Заканчивается", low, `<button class="link" data-do="ending">${plural(low, "товар", "товара", "товаров")}</button>`)}</div>
+    <section class="panel"><h2>Продажи&nbsp;за&nbsp;14&nbsp;дней: ${tenge(all.sum)}</h2>${chart(days)}</section>
     <section class="panel"><div class="tabs" role="group" aria-label="Какие заказы показать">${[["all", "Все"], ...[...STATUSES, CANCELLED].map((s) => [s.id, s.name])].map(([id, name]) => { const n = id === "all" ? state.orders.length : state.orders.filter((o) => o.status === id).length; return `<button class="tab" id="tab-${id}" data-do="filter" data-id="${id}" aria-pressed="${filter === id}">${name} <span class="num">${n}</span></button>`; }).join("")}</div>
       ${list.length ? `<table class="stack orders-table"><thead><tr><th>Заказ</th><th>Покупатель</th><th>Что купили</th><th class="right">Сумма</th><th>Статус</th></tr></thead><tbody>${list.slice(0, 60).map(orderRow).join("")}</tbody></table>` : `<p class="soft">Таких заказов сейчас нет.</p>`}</section>`;
 }
@@ -66,11 +66,11 @@ function chart(days) {
   return `<div class="bars" role="group" aria-label="Продажи по дням">${days
     .map((d, i) => {
       const name = i === 13 ? "сегодня" : new Date(d.from).getDate();
-      const full = `${i === 13 ? "Сегодня" : dayName(d.from)}: ${rub(d.sum)}, ${d.n} ${plural(d.n, "заказ", "заказа", "заказов")}`;
+      const full = `${i === 13 ? "Сегодня" : dayName(d.from)}: ${tenge(d.sum)}, ${d.n} ${plural(d.n, "заказ", "заказа", "заказов")}`;
       return `<button type="button" class="col" aria-label="${full}"><i style="height:${(d.sum / top) * 100}%">${i === peak || i === 13 ? `<s>${short(d.sum)}</s>` : ""}<u>${full}</u></i><span>${name}</span></button>`;
     })
     .join("")}</div>
-    <details class="as-table"><summary>Показать таблицей</summary><table><thead><tr><th>День</th><th class="right">Заказов</th><th class="right">Продажи</th></tr></thead><tbody>${[...days].reverse().map((d) => `<tr><td>${dayName(d.from)}</td><td class="right num">${d.n}</td><td class="right num">${rub(d.sum)}</td></tr>`).join("")}</tbody></table></details>`;
+    <details class="as-table"><summary>Показать таблицей</summary><table><thead><tr><th>День</th><th class="right">Заказов</th><th class="right">Продажи</th></tr></thead><tbody>${[...days].reverse().map((d) => `<tr><td>${dayName(d.from)}</td><td class="right num">${d.n}</td><td class="right num">${tenge(d.sum)}</td></tr>`).join("")}</tbody></table></details>`;
 }
 
 function orderRow(o) {
@@ -79,11 +79,11 @@ function orderRow(o) {
   const row = `<tr class="${on ? "open" : ""}"><td><button class="link" id="open-${o.no}" data-do="open" data-no="${o.no}" aria-expanded="${on}"><b class="num">${o.no}</b></button><br><small class="soft">${when(o.time)}</small></td>
     <td>${esc(o.name)}${o.mine ? '<br><small class="soft">из этого браузера</small>' : ""}</td>
     <td class="full"><div class="pics">${o.items.slice(0, 4).map((i) => (product(i.id) ? thumb(product(i.id), i.color || undefined) : "")).join("")}<span class="soft" style="align-self:center">${pieces} шт.</span></div></td>
-    <td class="right num"><b>${rub(o.total)}</b></td>
+    <td class="right num"><b>${tenge(o.total)}</b></td>
     <td><select class="move ${o.status}" id="move-${o.no}" data-do="status" data-no="${o.no}" aria-label="Статус заказа ${o.no}">${[...STATUSES, CANCELLED].map((s) => `<option value="${s.id}"${s.id === o.status ? " selected" : ""}>${s.name}</option>`).join("")}</select></td></tr>`;
   if (!on) return row;
-  return `${row}<tr class="open"><td colspan="5" class="full"><div class="order-in"><ul>${o.items.map((i) => { const p = product(i.id); return `<li><span>${p ? `${esc(p.name)}${p.colors?.length > 1 ? `, ${colorName(i.color)}` : ""} <small class="soft num">${esc(p.sku)}</small>` : "Товар снят с продажи"}</span><b class="num">${i.qty} × ${rub(i.price)}</b></li>`; }).join("")}</ul>
-    <p>${esc(o.name)}, <span class="num">${esc(o.phone)}</span><br>${WAYS[o.way].name}: ${esc(o.way === "self" ? "Лесная, 20" : `${o.city}${o.address ? `, ${o.address}` : ""}`)}${o.day && o.way === "courier" ? `, ${dayName(o.time + o.day * DAY)}, ${o.slot}` : ""}<br>${PAYS[o.pay].name}, доставка ${o.ship ? rub(o.ship) : "бесплатно"}${o.off ? `, скидка ${rub(o.off)}` : ""}</p></div></td></tr>`;
+  return `${row}<tr class="open"><td colspan="5" class="full"><div class="order-in"><ul>${o.items.map((i) => { const p = product(i.id); return `<li><span>${p ? `${esc(p.name)}${p.colors?.length > 1 ? `, ${colorName(i.color)}` : ""} <small class="soft num">${esc(p.sku)}</small>` : "Товар снят с продажи"}</span><b class="num">${i.qty} × ${tenge(i.price)}</b></li>`; }).join("")}</ul>
+    <p>${esc(o.name)}, <span class="num">${esc(o.phone)}</span><br>${WAYS[o.way].name}: ${esc(o.way === "self" ? "Примерная, 20" : `${o.city}${o.address ? `, ${o.address}` : ""}`)}${o.day && o.way === "courier" ? `, ${dayName(o.time + o.day * DAY)}, ${o.slot}` : ""}<br>${PAYS[o.pay].name}, доставка ${o.ship ? tenge(o.ship) : "бесплатно"}${o.off ? `, скидка ${tenge(o.off)}` : ""}</p></div></td></tr>`;
 }
 
 /* ---------- товары ---------- */
@@ -104,10 +104,10 @@ function goodsTable(test = () => true) {
   const q = seek.trim().toLowerCase();
   const list = catalog().all.filter((p) => test(p) && (!q || `${p.name} ${p.type} ${p.sku} ${p.brand ?? ""}`.toLowerCase().includes(q)));
   if (!list.length) return `<p class="soft">Ничего не нашлось.</p>`;
-  return `<table class="stack goods-table"><thead><tr><th>Товар</th><th>Раздел</th><th class="right">Цена, ₽</th><th class="right">Остаток</th><th>На витрине</th></tr></thead><tbody>${list.slice(0, shown).map((p) => `<tr>
+  return `<table class="stack goods-table"><thead><tr><th>Товар</th><th>Раздел</th><th class="right">Цена, ₸</th><th class="right">Остаток</th><th>На витрине</th></tr></thead><tbody>${list.slice(0, shown).map((p) => `<tr>
       <td class="full"><div class="goods">${thumb(p)}<div><b>${esc(p.name)}</b><small>${esc(p.type)}${p.sku && !p.type.includes(p.sku) ? ` <span class="num">${esc(p.sku)}</span>` : ""}</small></div></div></td>
       <td class="full-hide">${esc(names[p.cat] ?? "")}</td>
-      <td class="right"><label><span class="on-small">Цена, ₽</span><input class="cell" id="price-${esc(p.id)}" data-do="price" data-id="${esc(p.id)}" inputmode="numeric" value="${p.price}" aria-label="Цена: ${esc(p.name)}"></label></td>
+      <td class="right"><label><span class="on-small">Цена, ₸</span><input class="cell" id="price-${esc(p.id)}" data-do="price" data-id="${esc(p.id)}" inputmode="numeric" value="${p.price}" aria-label="Цена: ${esc(p.name)}"></label></td>
       <td class="right"><label><span class="on-small">Остаток</span><input class="cell short${p.stock < 10 ? " low" : ""}" id="stock-${esc(p.id)}" data-do="stock" data-id="${esc(p.id)}" inputmode="numeric" value="${p.stock}" aria-label="Остаток: ${esc(p.name)}"></label></td>
       <td class="right-small"><label><span class="on-small">Виден</span><input type="checkbox" class="toggle" id="show-${esc(p.id)}" data-do="show" data-id="${esc(p.id)}"${p.hidden ? "" : " checked"} aria-label="На витрине: ${esc(p.name)}"></label></td></tr>`).join("")}</tbody></table>
     ${list.length > shown ? `<p style="padding-top:18px"><button class="btn small ghost" data-do="more">Показать ещё, осталось ${list.length - shown}</button></p>` : ""}`;
@@ -207,7 +207,7 @@ function review() {
         <label class="pick"><input type="radio" name="mode" value="replace" id="mode-replace" data-do="mode"${mode === "replace" ? " checked" : ""}><span><b>Заменить весь каталог</b>В магазине останутся только товары из этого файла</span></label></div></section>
     ${p ? `<section class="panel"><div class="verdict">${[["fresh", "новых"], ["changed", "поменяются"], ["same", "без изменений"], ["bad", "пропустим"]].filter(([k]) => p[k]).map(([k, t]) => `<div><b>${p[k]}</b>${t}</div>`).join("") || "<p>В файле нет строк с товарами.</p>"}</div>
       <div class="row" style="margin-bottom:22px"><button class="btn" data-do="apply"${go ? "" : " disabled"}>${go ? `Загрузить ${goods(go)}` : "Менять нечего"}</button><button class="btn ghost" data-do="cancel">Не загружать</button></div>
-      <div class="scroll"><table><thead><tr><th>Что будет</th><th>Товар</th><th class="right">Цена</th><th class="right">Остаток</th></tr></thead><tbody>${[...p.rows].sort((a, b) => order[a.kind] - order[b.kind]).slice(0, 80).map((r) => `<tr><td><span class="tag ${tag[r.kind][0]}">${tag[r.kind][1]}</span></td><td><b style="font-weight:500">${esc(r.name)}</b><br><small class="soft num">${esc(r.kind === "bad" ? `${r.sku ? `${r.sku}. ` : ""}${r.why}` : r.sku || "без артикула")}</small></td><td class="right num" style="white-space:nowrap">${r.kind === "bad" ? "" : `${r.kind === "changed" && r.was !== r.price ? `<s class="soft">${rub(r.was)}</s> ` : ""}${rub(r.price)}`}</td><td class="right num" style="white-space:nowrap">${r.kind === "bad" ? "" : `${r.kind === "changed" && r.wasStock !== r.stock ? `<s class="soft">${r.wasStock}</s> ` : ""}${r.stock}`}</td></tr>`).join("")}</tbody></table></div>${p.rows.length > 80 ? `<p class="fine">Показаны первые 80 строк из ${p.rows.length}.</p>` : ""}</section>`
+      <div class="scroll"><table><thead><tr><th>Что будет</th><th>Товар</th><th class="right">Цена</th><th class="right">Остаток</th></tr></thead><tbody>${[...p.rows].sort((a, b) => order[a.kind] - order[b.kind]).slice(0, 80).map((r) => `<tr><td><span class="tag ${tag[r.kind][0]}">${tag[r.kind][1]}</span></td><td><b style="font-weight:500">${esc(r.name)}</b><br><small class="soft num">${esc(r.kind === "bad" ? `${r.sku ? `${r.sku}. ` : ""}${r.why}` : r.sku || "без артикула")}</small></td><td class="right num" style="white-space:nowrap">${r.kind === "bad" ? "" : `${r.kind === "changed" && r.was !== r.price ? `<s class="soft">${tenge(r.was)}</s> ` : ""}${tenge(r.price)}`}</td><td class="right num" style="white-space:nowrap">${r.kind === "bad" ? "" : `${r.kind === "changed" && r.wasStock !== r.stock ? `<s class="soft">${r.wasStock}</s> ` : ""}${r.stock}`}</td></tr>`).join("")}</tbody></table></div>${p.rows.length > 80 ? `<p class="fine">Показаны первые 80 строк из ${p.rows.length}.</p>` : ""}</section>`
       : `<section class="panel scroll"><table><tbody>${rows.slice(0, 8).map((r) => `<tr>${titles.map((_, i) => `<td>${esc(r[i] ?? "")}</td>`).join("")}</tr>`).join("")}</tbody></table><p style="padding-top:18px"><button class="btn small ghost" data-do="cancel">Выбрать другой файл</button></p></section>`}`;
 }
 
@@ -238,19 +238,19 @@ function apply() {
 
 const SAMPLES = {
   ours: () => {
-    const jump = { "ОБ-1038": [13900, 20], "ОБ-2126": [6490, 40], "ОБ-3015": [1990, 80], "ОБ-4031": [2900, 25], "ОБ-3081": [9200, 14], "ОБ-9007": [420, 240] };
+    const jump = { "ОБ-1038": [69500, 20], "ОБ-2126": [32450, 40], "ОБ-3015": [9950, 80], "ОБ-4031": [14500, 25], "ОБ-3081": [46000, 14], "ОБ-9007": [2100, 240] };
     const rows = PRODUCTS.map((p) => [p.sku, p.cat === "detali" ? p.name : `${p.type} «${p.name}»`, ...(jump[p.sku] ?? [p.price, p.stock])]);
-    return ["Новые цены.xlsx", [["Артикул", "Наименование", "Цена", "Остаток"], ...rows, ["ОБ-3090", "Доска разделочная «Край», дуб", 2400, 18], ["ОБ-4071", "Плед «Ряд», шерсть 140 × 200", 6200, 9], ["ОБ-1064", "Фонарь «Луч», заряжается от USB-C", 3300, 26], ["ОБ-3095", "Половник «Черпак»", "по запросу", 5]], [14, 46, 12, 12]];
+    return ["Новые цены.xlsx", [["Артикул", "Наименование", "Цена", "Остаток"], ...rows, ["ОБ-3090", "Доска разделочная «Край», дуб", 12000, 18], ["ОБ-4071", "Плед «Ряд», шерсть 140 × 200", 31000, 9], ["ОБ-1064", "Фонарь «Луч», заряжается от USB-C", 16500, 26], ["ОБ-3095", "Половник «Черпак»", "по запросу", 5]], [14, 46, 12, 12]];
   },
   tools: () => {
     const groups = {
-      "Ручной инструмент": [["Молоток слесарный 500 г", "Кремень", 890, 34], ["Плоскогубцы 180 мм", "Кремень", 640, 51], ["Ключ разводной 250 мм", "Кремень", 1150, 17], ["Набор отвёрток, 6 штук", "Вершок", 1290, 22], ["Ножовка по дереву 400 мм", "Вершок", 780, 13], ["Набор ключей 8–19 мм, 8 штук", "Кремень", 2640, 9], ["Стамеска 20 мм", "Вершок", 520, 0], ["Струбцина 300 мм", "Вершок", 960, 28]],
-      "Электроинструмент": [["Дрель-шуруповёрт 18 В, два аккумулятора", "Мастак", 7900, 12], ["Лобзик 650 Вт", "Мастак", 4300, 7], ["Шлифмашина угловая 125 мм", "Мастак", 3850, 15], ["Перфоратор 800 Вт", "Мастак", 8600, 4], ["Фен строительный 2000 Вт", "Мастак", 2700, 11], ["Аккумулятор 18 В, 4 А·ч", "Мастак", 3200, 26]],
-      "Измерения": [["Рулетка 5 м", "Вершок", 390, 88], ["Уровень 60 см, три глазка", "Вершок", 870, 31], ["Дальномер лазерный 40 м", "Вершок", 2950, 10], ["Угольник 300 мм", "Вершок", 430, 42], ["Штангенциркуль 150 мм", "Вершок", 1180, 19]],
-      "Крепёж": [["Саморезы 3,5 × 35 мм, 200 штук", "Гайка", 260, 140], ["Дюбели 6 × 40 мм, 100 штук", "Гайка", 190, 210], ["Болты М8 × 40 мм, 50 штук", "Гайка", 540, 64], ["Уголок монтажный 50 × 50 мм", "Гайка", 45, 520], ["Анкер 10 × 100 мм", "Гайка", 38, 380]],
-      "Малярное": [["Валик 180 мм со сменной шубкой", "Мазок", 350, 47], ["Кисть плоская 50 мм", "Мазок", 170, 93], ["Лента малярная 48 мм × 50 м", "Мазок", 240, 120], ["Шпатель 100 мм", "Мазок", 210, 58], ["Ванночка для краски", "Мазок", 160, 36]],
+      "Ручной инструмент": [["Молоток слесарный 500 г", "Кремень", 4450, 34], ["Плоскогубцы 180 мм", "Кремень", 3200, 51], ["Ключ разводной 250 мм", "Кремень", 5750, 17], ["Набор отвёрток, 6 штук", "Вершок", 6450, 22], ["Ножовка по дереву 400 мм", "Вершок", 3900, 13], ["Набор ключей 8–19 мм, 8 штук", "Кремень", 13200, 9], ["Стамеска 20 мм", "Вершок", 2600, 0], ["Струбцина 300 мм", "Вершок", 4800, 28]],
+      "Электроинструмент": [["Дрель-шуруповёрт 18 В, два аккумулятора", "Мастак", 39500, 12], ["Лобзик 650 Вт", "Мастак", 21500, 7], ["Шлифмашина угловая 125 мм", "Мастак", 19250, 15], ["Перфоратор 800 Вт", "Мастак", 43000, 4], ["Фен строительный 2000 Вт", "Мастак", 13500, 11], ["Аккумулятор 18 В, 4 А·ч", "Мастак", 16000, 26]],
+      "Измерения": [["Рулетка 5 м", "Вершок", 1950, 88], ["Уровень 60 см, три глазка", "Вершок", 4350, 31], ["Дальномер лазерный 40 м", "Вершок", 14750, 10], ["Угольник 300 мм", "Вершок", 2150, 42], ["Штангенциркуль 150 мм", "Вершок", 5900, 19]],
+      "Крепёж": [["Саморезы 3,5 × 35 мм, 200 штук", "Гайка", 1300, 140], ["Дюбели 6 × 40 мм, 100 штук", "Гайка", 950, 210], ["Болты М8 × 40 мм, 50 штук", "Гайка", 2700, 64], ["Уголок монтажный 50 × 50 мм", "Гайка", 225, 520], ["Анкер 10 × 100 мм", "Гайка", 190, 380]],
+      "Малярное": [["Валик 180 мм со сменной шубкой", "Мазок", 1750, 47], ["Кисть плоская 50 мм", "Мазок", 850, 93], ["Лента малярная 48 мм × 50 м", "Мазок", 1200, 120], ["Шпатель 100 мм", "Мазок", 1050, 58], ["Ванночка для краски", "Мазок", 800, 36]],
     };
-    const rows = [["Прайс-лист, розница"], ["Код", "Номенклатура", "Производитель", "Группа товаров", "Розница, руб.", "Остаток на складе"]];
+    const rows = [["Прайс-лист, розница"], ["Код", "Номенклатура", "Производитель", "Группа товаров", "Розница, тг", "Остаток на складе"]];
     let n = 1001;
     for (const [group, list] of Object.entries(groups)) for (const [name, brand, price, stock] of list) rows.push([`${{ Кремень: "KR", Вершок: "VR", Мастак: "MS", Гайка: "GK", Мазок: "MZ" }[brand]}-${n++}`, name, brand, group, price, stock]);
     return ["Инструменты, розница.xlsx", rows, [12, 48, 16, 22, 14, 18]];
@@ -318,7 +318,7 @@ document.addEventListener("change", (e) => {
     if (value === p[what]) return;
     edit(p.id, what === "price" ? { price: value, ...(p.old <= value ? { old: undefined } : {}) } : { stock: value });
     if (what === "stock") el.classList.toggle("low", value < 10);
-    return toast(what === "price" ? `«${p.name}»: теперь ${rub(value)}` : `«${p.name}»: на складе ${value}`);
+    return toast(what === "price" ? `«${p.name}»: теперь ${tenge(value)}` : `«${p.name}»: на складе ${value}`);
   }
   if (what === "show") {
     const p = product(el.dataset.id);

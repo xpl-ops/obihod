@@ -3,7 +3,7 @@ import { COLORS } from "./data.js";
 import { state, catalog, STATUSES, CANCELLED } from "./store.js";
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-export const rub = (n) => `${Math.round(n).toLocaleString("ru-RU")}\u00a0₽`;
+export const tenge = (n) => `${Math.round(n).toLocaleString("ru-RU")}\u00a0₸`;
 export const plural = (n, one, few, many) => {
   const a = Math.abs(n) % 100, b = a % 10;
   return a > 10 && a < 20 ? many : b === 1 ? one : b > 1 && b < 5 ? few : many;
@@ -53,7 +53,7 @@ export const thumb = (p, color) =>
     : `<span class="thumb letter" style="--tone:${toneOf(p)}" aria-hidden="true">${esc(p.name[0])}</span>`;
 
 export const price = (p) =>
-  p.old ? `<span class="less">${rub(p.price)}</span> <s>${rub(p.old)}</s>` : rub(p.price);
+  p.old ? `<span class="less">${tenge(p.price)}</span> <s>${tenge(p.old)}</s>` : tenge(p.price);
 
 export const heart = (p) => {
   const on = state.fav.includes(p.id);
